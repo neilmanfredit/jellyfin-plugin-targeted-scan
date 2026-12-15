@@ -1,0 +1,29 @@
+[
+  {
+    "guid": "541a1b7a-9b88-4ddd-b282-1bdc24868ea8",
+    "name": "Targeted Scan",
+    "description": "Adds new films and episodes in seconds by scanning only the folder that changed, not the whole library. Drop-in target for Sonarr, Radarr and Lidarr library updates.",
+    "overview": "Scan only what changed",
+    "owner": "neilmanfredit",
+    "category": "General",
+    "imageUrl": "",
+    "versions": [
+      {
+        "version": "0.1.0.0",
+        "changelog": "feat: Targeted Scan plugin — add or refresh only the changed folder",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/neilmanfredit/jellyfin-plugin-targeted-scan/releases/download/v0.1.0/jellyfin-plugin-targeted-scan-v0.1.0-jellyfin12.zip",
+        "checksum": "bab1211db5e5fcb871ac1dbeb0f09d4e",
+        "timestamp": "2026-12-15T13:12:02Z"
+      },
+      {
+        "version": "0.1.0.0",
+        "changelog": "feat: Targeted Scan plugin — add or refresh only the changed folder",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/neilmanfredit/jellyfin-plugin-targeted-scan/releases/download/v0.1.0/jellyfin-plugin-targeted-scan-v0.1.0-jellyfin10.zip",
+        "checksum": "9772c464f0c9cf7d4f6adaa9a3299604",
+        "timestamp": "2026-12-15T13:12:02Z"
+      }
+    ]
+  }
+]
