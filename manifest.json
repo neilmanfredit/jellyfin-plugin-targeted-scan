@@ -6,7 +6,7 @@
     "overview": "Scan only what changed",
     "owner": "neilmanfredit",
     "category": "General",
-    "imageUrl": "",
+    "imageUrl": "https://raw.githubusercontent.com/neilmanfredit/jellyfin-plugin-targeted-scan/main/images/logo.png",
     "versions": [
       {
         "version": "0.1.0.0",
