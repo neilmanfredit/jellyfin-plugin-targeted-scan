@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101826"/>
+      <stop offset="1" stop-color="#1c2a44"/>
+    </linearGradient>
+    <linearGradient id="hot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3fd0c9"/>
+      <stop offset="1" stop-color="#1f9e9a"/>
+    </linearGradient>
+    <g id="folder">
+      <path d="M0 18 a10 10 0 0 1 10 -10 h52 l16 16 h82 a10 10 0 0 1 10 10 v96 a10 10 0 0 1 -10 10 h-150 a10 10 0 0 1 -10 -10 z"/>
+    </g>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <g transform="translate(-35 0)">
+  <!-- dimmed folders: the rest of the library, left alone -->
+  <g fill="#2d3b55">
+    <use href="#folder" x="150" y="190"/>
+    <use href="#folder" x="370" y="190"/>
+    <use href="#folder" x="810" y="190"/>
+    <use href="#folder" x="1030" y="190" opacity="0.6"/>
+    <use href="#folder" x="150" y="360" opacity="0.6"/>
+    <use href="#folder" x="370" y="360" opacity="0.35"/>
+    <use href="#folder" x="810" y="360" opacity="0.6"/>
+    <use href="#folder" x="1030" y="360" opacity="0.35"/>
+  </g>
+  <!-- the one folder that changed -->
+  <use href="#folder" x="590" y="270" fill="url(#hot)"/>
+  <g fill="none" stroke="#f5b942" stroke-linecap="round">
+    <circle cx="675" cy="340" r="118" stroke-width="10"/>
+    <circle cx="675" cy="340" r="74" stroke-width="6" opacity="0.8"/>
+    <path d="M675 196 v44 M675 440 v44 M531 340 h44 M775 340 h44" stroke-width="10"/>
+  </g>
+  </g>
+  <text x="640" y="590" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="84" font-weight="700" fill="#eef3fa">Targeted Scan</text>
+  <text x="640" y="650" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="36" fill="#9fb0c8">Scan only what changed</text>
+</svg>

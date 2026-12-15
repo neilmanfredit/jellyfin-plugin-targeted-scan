@@ -1,5 +1,7 @@
 # Targeted Scan for Jellyfin
 
+![Targeted Scan](images/logo.png)
+
 New films and episodes appear in Jellyfin within seconds of Sonarr, Radarr or Lidarr importing them, without a library scan.
 
 ## The problem
