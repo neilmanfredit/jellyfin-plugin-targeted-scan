@@ -1,0 +1,78 @@
+<div id="TargetedScanConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-controller="__plugin/targetedscanconfigjs"
+     data-pluginuniqueid="541a1b7a-9b88-4ddd-b282-1bdc24868ea8">
+    <style>
+        #TargetedScanConfigPage .tsSection { margin: 0 0 1.4em; padding: 1em 1.2em; border: 1px solid rgba(128,128,128,.28); border-radius: .7em; background: rgba(128,128,128,.06); }
+        #TargetedScanConfigPage .tsSection h3 { margin-top: 0; }
+        #TargetedScanConfigPage .tsMuted { opacity: .72; }
+        #TargetedScanConfigPage textarea { width: 100%; min-height: 7em; font-family: monospace; }
+        #TargetedScanConfigPage table { width: 100%; border-collapse: collapse; font-size: .92em; }
+        #TargetedScanConfigPage th, #TargetedScanConfigPage td { text-align: left; padding: .35em .5em; border-bottom: 1px solid rgba(128,128,128,.22); vertical-align: top; }
+        #TargetedScanConfigPage td.tsPath { word-break: break-all; }
+        #TargetedScanConfigPage .tsAdded { color: #4caf50; }
+        #TargetedScanConfigPage .tsFailed { color: #f44336; }
+        #TargetedScanConfigPage code { font-size: .95em; }
+    </style>
+    <div data-role="content">
+        <div class="content-primary">
+            <h2>Targeted Scan</h2>
+            <p class="tsMuted">Adds a new film or series by scanning only its folder, instead of re-checking the whole library.</p>
+
+            <div class="tsSection">
+                <h3>Connect Sonarr, Radarr or Lidarr</h3>
+                <p>In <b>Settings → Connect</b>, edit the <b>Emby / Jellyfin</b> connection for this server:</p>
+                <ol>
+                    <li>Set <b>URL Base</b> to <code>/TargetedScan</code>.</li>
+                    <li>Keep <b>Update Library</b> ticked and use an administrator API key.</li>
+                    <li>Leave <b>Map Paths</b> empty if you add the mappings below instead.</li>
+                </ol>
+            </div>
+
+            <form id="TargetedScanForm" class="tsSection">
+                <h3>Settings</h3>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="tsDelay">Wait before scanning (seconds)</label>
+                    <input is="emby-input" type="number" id="tsDelay" min="0" max="300" />
+                    <div class="fieldDescription">Gives files time to finish moving into place. Repeated reports for the same path within this time are merged. Default 5.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="tsMappings">Path mappings</label>
+                    <textarea id="tsMappings" spellcheck="false" placeholder="/tv/ => /mnt/media/tv/&#10;/movies/ => /mnt/media/movies/"></textarea>
+                    <div class="fieldDescription">One per line, <code>path the app sends =&gt; path Jellyfin sees</code>. Lines starting with # are ignored. The longest matching prefix wins.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="tsFallback" />
+                        <span>Hand unknown paths to Jellyfin's normal library monitor</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">If a path is not inside any library, or an error occurs, Jellyfin's own handling is used, so nothing is missed.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" id="tsRemove" />
+                        <span>Remove entries whose file is gone</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Covers deletions and upgrades with a new file name. As with Jellyfin's own scan, a replaced entry loses its watched state and resume position. Turn off to leave these to the scheduled library scan.</div>
+                </div>
+                <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+            </form>
+
+            <div class="tsSection">
+                <h3>Test a path</h3>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="tsTestPath">Path (as Sonarr or Radarr would send it)</label>
+                    <input is="emby-input" type="text" id="tsTestPath" />
+                </div>
+                <button is="emby-button" type="button" id="tsTestBtn" class="raised block"><span>Queue scan</span></button>
+            </div>
+
+            <div class="tsSection">
+                <h3>Recent activity <span id="tsPending" class="tsMuted"></span></h3>
+                <table>
+                    <thead><tr><th>Time</th><th>Result</th><th>Item</th><th>Path</th><th>Took</th></tr></thead>
+                    <tbody id="tsRecent"><tr><td colspan="5" class="tsMuted">Nothing yet.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

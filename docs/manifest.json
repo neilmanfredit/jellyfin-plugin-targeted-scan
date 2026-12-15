@@ -1,0 +1,12 @@
+[
+  {
+    "guid": "541a1b7a-9b88-4ddd-b282-1bdc24868ea8",
+    "name": "Targeted Scan",
+    "description": "Adds new films and episodes in seconds by scanning only the folder that changed, not the whole library. Drop-in target for Sonarr, Radarr and Lidarr library updates.",
+    "overview": "Scan only what changed",
+    "owner": "neilmanfredit",
+    "category": "General",
+    "imageUrl": "",
+    "versions": []
+  }
+]

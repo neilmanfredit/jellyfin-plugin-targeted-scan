@@ -1,0 +1,151 @@
+name: Release
+
+# Push a tag vX.Y.Z that points at a commit on main.
+# Builds that exact commit for Jellyfin 10.11 (net9.0) and 12+ (net10.0), runs the tests,
+# creates the GitHub release, then updates the plugin repository manifest on the gh-pages
+# branch (main is never written to by this workflow).
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  PLUGIN_GUID: 541a1b7a-9b88-4ddd-b282-1bdc24868ea8
+  PLUGIN_NAME: Targeted Scan
+  PLUGIN_DLL: Jellyfin.Plugin.TargetedScan.dll
+  PLUGIN_PROJECT: Jellyfin.Plugin.TargetedScan/Jellyfin.Plugin.TargetedScan.csproj
+  PLUGIN_DESC: Adds new films and episodes in seconds by scanning only the folder that changed, not the whole library. Drop-in target for Sonarr, Radarr and Lidarr library updates.
+  PLUGIN_OVERVIEW: Scan only what changed
+  REPO_NAME: jellyfin-plugin-targeted-scan
+
+jobs:
+  release:
+    name: Build, test, release, publish manifest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the release and push gh-pages; tag pushes only, never PRs
+
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag and its position on main
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag $TAG is not vX.Y.Z"; exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $TAG is not on main"; exit 1
+          fi
+          SHORT="${TAG#v}"
+          {
+            echo "tag=$TAG"
+            echo "plugin=${SHORT}.0"
+          } >> "$GITHUB_OUTPUT"
+          # Changelog: the annotated tag message if there is one, else the tagged commit subject.
+          MSG="$(git for-each-ref --format='%(contents:subject)' "refs/tags/$TAG")"
+          [ -n "$MSG" ] || MSG="$(git log -1 --format=%s "$GITHUB_SHA")"
+          printf 'changelog<<EOF\n%s\nEOF\n' "$MSG" >> "$GITHUB_OUTPUT"
+
+      - name: Setup .NET 9 and 10
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Test
+        run: dotnet test Jellyfin.Plugin.TargetedScan.Tests -c Release --no-restore
+
+      - name: Build and package
+        env:
+          VER: ${{ steps.ver.outputs.plugin }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          package() {  # $1=tfm $2=suffix $3=targetAbi
+            local out="publish/$1" stage="stage/$1"
+            dotnet publish "$PLUGIN_PROJECT" -f "$1" -c Release -o "$out" --no-restore \
+              -p:Version="$VER" -p:AssemblyVersion="$VER" -p:FileVersion="$VER" \
+              -p:ContinuousIntegrationBuild=true
+            mkdir -p "$stage"
+            cp "$out/$PLUGIN_DLL" "$stage/"
+            jq -n --arg id "$PLUGIN_GUID" --arg name "$PLUGIN_NAME" --arg desc "$PLUGIN_DESC" \
+                  --arg over "$PLUGIN_OVERVIEW" --arg own "${GITHUB_REPOSITORY_OWNER}" \
+                  --arg ver "$VER" --arg abi "$3" --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              '{guid:$id, name:$name, description:$desc, overview:$over, owner:$own, category:"General", version:$ver, targetAbi:$abi, timestamp:$ts}' \
+              > "$stage/meta.json"
+            (cd "$stage" && zip -j "../../artifacts/${REPO_NAME}-${TAG}-$2.zip" "$PLUGIN_DLL" meta.json)
+          }
+          package net9.0 jellyfin10 10.11.0.0
+          package net10.0 jellyfin12 12.0.0.0
+          ls -l artifacts
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: artifacts/*.zip
+          body: |
+            | Zip file | Jellyfin | .NET |
+            |---|---|---|
+            | `${{ env.REPO_NAME }}-${{ steps.ver.outputs.tag }}-jellyfin10.zip` | 10.11 | net9.0 |
+            | `${{ env.REPO_NAME }}-${{ steps.ver.outputs.tag }}-jellyfin12.zip` | 12.x and later | net10.0 |
+
+            Plugin repository: `https://${{ github.repository_owner }}.github.io/${{ env.REPO_NAME }}/manifest.json`
+
+      - name: Publish manifest to gh-pages
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+          VER: ${{ steps.ver.outputs.plugin }}
+          CHANGELOG: ${{ steps.ver.outputs.changelog }}
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          MD5_10=$(md5sum "artifacts/${REPO_NAME}-${TAG}-jellyfin10.zip" | cut -d' ' -f1)
+          MD5_12=$(md5sum "artifacts/${REPO_NAME}-${TAG}-jellyfin12.zip" | cut -d' ' -f1)
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch --no-tags origin gh-pages
+            git worktree add -B gh-pages pages origin/gh-pages
+          else
+            git worktree add --detach pages
+            git -C pages checkout --orphan gh-pages
+            git -C pages rm -rqf .
+            cp docs/manifest.json pages/manifest.json
+          fi
+
+          jq --arg ver "$VER" --arg chg "$CHANGELOG" --arg ts "$TS" \
+             --arg url10 "${BASE}/${REPO_NAME}-${TAG}-jellyfin10.zip" --arg md10 "$MD5_10" \
+             --arg url12 "${BASE}/${REPO_NAME}-${TAG}-jellyfin12.zip" --arg md12 "$MD5_12" \
+             --arg guid "$PLUGIN_GUID" \
+          'map(if .guid == $guid then .versions = [
+              {"version":$ver,"changelog":$chg,"targetAbi":"12.0.0.0","sourceUrl":$url12,"checksum":$md12,"timestamp":$ts},
+              {"version":$ver,"changelog":$chg,"targetAbi":"10.11.0.0","sourceUrl":$url10,"checksum":$md10,"timestamp":$ts}
+            ] + (.versions | map(select(.version != $ver))) else . end)' \
+            pages/manifest.json > pages/manifest.json.tmp
+          mv pages/manifest.json.tmp pages/manifest.json
+          touch pages/.nojekyll
+          git -C pages add manifest.json .nojekyll
+          git -C pages diff --cached --quiet || git -C pages commit -m "manifest: ${TAG}"
+          git -C pages push origin gh-pages

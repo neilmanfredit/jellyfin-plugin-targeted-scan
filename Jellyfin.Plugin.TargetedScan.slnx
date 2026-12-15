@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Jellyfin.Plugin.TargetedScan/Jellyfin.Plugin.TargetedScan.csproj" />
+  <Project Path="Jellyfin.Plugin.TargetedScan.Tests/Jellyfin.Plugin.TargetedScan.Tests.csproj" />
+</Solution>

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
+    <RootNamespace>Jellyfin.Plugin.TargetedScan</RootNamespace>
+  </PropertyGroup>
+
+  <!-- net9.0 targets Jellyfin 10.11 -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
+    <PackageReference Include="Jellyfin.Controller" Version="10.11.11" />
+  </ItemGroup>
+
+  <!-- net10.0 targets Jellyfin 12.x -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Jellyfin.Controller" Version="12.0.0-rc4" />
+  </ItemGroup>
+
+  <!-- Version is set by the release workflow via -p:Version=<tag>.0 -->
+  <PropertyGroup>
+    <Version Condition="'$(Version)' == ''">0.0.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Web\configpage.html" />
+    <None Remove="Web\configpage.js" />
+    <EmbeddedResource Include="Web\configpage.html" />
+    <EmbeddedResource Include="Web\configpage.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Jellyfin.Plugin.TargetedScan.Tests" />
+  </ItemGroup>
+
+</Project>
