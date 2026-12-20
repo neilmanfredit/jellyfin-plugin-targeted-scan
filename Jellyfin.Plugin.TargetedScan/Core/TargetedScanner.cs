@@ -33,18 +33,40 @@ public sealed class TargetedScanner
     private readonly ILibraryManager _libraryManager;
     private readonly ILibraryMonitor _libraryMonitor;
     private readonly IFileSystem _fileSystem;
+    private readonly IProviderManager _providerManager;
     private readonly ILogger<TargetedScanner> _logger;
 
     public TargetedScanner(
         ILibraryManager libraryManager,
         ILibraryMonitor libraryMonitor,
         IFileSystem fileSystem,
+        IProviderManager providerManager,
         ILogger<TargetedScanner> logger)
     {
         _libraryManager = libraryManager;
         _libraryMonitor = libraryMonitor;
         _fileSystem = fileSystem;
+        _providerManager = providerManager;
         _logger = logger;
+    }
+
+    /// <summary>
+    /// Queues a full metadata and image refresh that only fills what is missing. An upgrade from
+    /// Sonarr/Radarr rewrites the .nfo and artwork around the moment it notifies us, so the first
+    /// refresh of a re-added item can find neither and leaves it unidentified; later default
+    /// refreshes never look it up again. The queued refresh runs after the server's refresh queue
+    /// delay, when the files are back, and never replaces existing metadata or images.
+    /// </summary>
+    private void QueueFillMissing(BaseItem item)
+    {
+        var options = new MetadataRefreshOptions(new DirectoryService(_fileSystem))
+        {
+            MetadataRefreshMode = MetadataRefreshMode.FullRefresh,
+            ImageRefreshMode = MetadataRefreshMode.FullRefresh,
+            ReplaceAllMetadata = false,
+            ReplaceAllImages = false,
+        };
+        _providerManager.QueueRefresh(item.Id, options, RefreshPriority.Normal);
     }
 
     public async Task<ScanResult> ProcessAsync(string path, bool fallbackToMonitor, CancellationToken cancellationToken)
@@ -173,6 +195,7 @@ public sealed class TargetedScanner
         if (same is not null)
         {
             same.ChangedExternally();
+            QueueFillMissing(same);
             return new ScanResult(ScanAction.Refreshed, "refresh queued for existing item", same.Name);
         }
 
@@ -181,6 +204,7 @@ public sealed class TargetedScanner
         if (_libraryManager.GetItemById(resolved.Id) is { } raced)
         {
             raced.ChangedExternally();
+            QueueFillMissing(raced);
             return new ScanResult(ScanAction.Refreshed, "already added by another scan; refresh queued", raced.Name);
         }
 
@@ -190,6 +214,8 @@ public sealed class TargetedScanner
         {
             await folder.ValidateChildren(new Progress<double>(), refreshOptions, true, false, cancellationToken).ConfigureAwait(false);
         }
+
+        QueueFillMissing(resolved);
 
         return new ScanResult(ScanAction.Added, "added to " + root, resolved.Name);
     }
