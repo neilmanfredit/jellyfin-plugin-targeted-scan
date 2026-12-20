@@ -9,6 +9,22 @@
     "imageUrl": "https://raw.githubusercontent.com/neilmanfredit/jellyfin-plugin-targeted-scan/main/images/logo.png",
     "versions": [
       {
+        "version": "0.1.1.0",
+        "changelog": "Merge pull request #1 from neilmanfredit/fix/full-refresh-after-add",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/neilmanfredit/jellyfin-plugin-targeted-scan/releases/download/v0.1.1/jellyfin-plugin-targeted-scan-v0.1.1-jellyfin12.zip",
+        "checksum": "966a3ca3b221b5e6966bc212f4631eec",
+        "timestamp": "2026-12-20T07:50:00Z"
+      },
+      {
+        "version": "0.1.1.0",
+        "changelog": "Merge pull request #1 from neilmanfredit/fix/full-refresh-after-add",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/neilmanfredit/jellyfin-plugin-targeted-scan/releases/download/v0.1.1/jellyfin-plugin-targeted-scan-v0.1.1-jellyfin10.zip",
+        "checksum": "da6bbe5c351b21fa3acf2cb66e3abbe5",
+        "timestamp": "2026-12-20T07:50:00Z"
+      },
+      {
         "version": "0.1.0.0",
         "changelog": "feat: Targeted Scan plugin — add or refresh only the changed folder",
         "targetAbi": "12.0.0.0",
